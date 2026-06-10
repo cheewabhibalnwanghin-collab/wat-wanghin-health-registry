@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบทะเบียนประวัติสุขภาพพระภิกษุสงฆ์ วัดวังหิน จังหวัดพิษณุโลก</title>
+    <meta name="description" content="ระบบจัดการฐานข้อมูลและติดตามแนวโน้มประวัติสุขภาพย้อนหลังของพระภิกษุสงฆ์ วัดวังหิน ต.พลายชุมพล อ.เมือง จ.พิษณุโลก">
+    
+    <!-- CSS Stylesheet (with cache busting version) -->
+    <link rel="stylesheet" href="styles.css?v=1.1">
+    
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i data-lucide="heart-pulse"></i>
+                </div>
+                <div class="sidebar-title">
+                    <h1>สุขภาพพระสงฆ์</h1>
+                    <p>วัดวังหิน พิษณุโลก</p>
+                </div>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <a class="menu-item active" id="menu-dashboard" onclick="switchTab('dashboard')">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>ภาพรวมระบบ (Dashboard)</span>
+                </a>
+                <a class="menu-item" id="menu-registry" onclick="switchTab('registry')">
+                    <i data-lucide="users"></i>
+                    <span>ทะเบียนพระสงฆ์ (Registry)</span>
+                </a>
+                <a class="menu-item" id="menu-add-monk" onclick="resetForm(false); switchTab('add-monk')">
+                    <i data-lucide="user-plus"></i>
+                    <span>ลงทะเบียน / เพิ่มข้อมูล</span>
+                </a>
+                <a class="menu-item" id="menu-health-guide" onclick="switchTab('health-guide')">
+                    <i data-lucide="book-open"></i>
+                    <span>คู่มือดูแลสุขภาพ</span>
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="theme-toggle">
+                    <span>โหมดมืด (Dark Mode)</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="dark-mode-checkbox" onchange="toggleTheme()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="temple-location">
+                    <i data-lucide="map-pin"></i>
+                    <span>ต.พลายชุมพล อ.เมือง จ.พิษณุโลก</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 8px;">
+                    <a onclick="logout()" style="color: var(--danger); font-size: 11px; text-decoration: none; cursor: pointer; display: flex; align-items: center; gap: 4px; font-weight:600;" id="menu-logout">
+                        <i data-lucide="log-out" style="width: 12px; height: 12px;"></i> ออกจากระบบ
+                    </a>
+                    <a onclick="switchTab('settings')" style="color: rgba(255,255,255,0.35); font-size: 11px; text-decoration: none; cursor: pointer; display: flex; align-items: center; gap: 4px;" id="menu-settings-subtle">
+                        <i data-lucide="settings" style="width: 12px; height: 12px;"></i> ตั้งค่าระบบ Cloud
+                    </a>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Main Content Wrapper -->
+        <main class="main-content">
+            
+            <!-- Top Header Bar -->
+            <header class="top-header">
+                <div class="page-title">
+                    <h2 id="current-page-title">ภาพรวมระบบ (Dashboard)</h2>
+                    <p id="current-page-subtitle">สถิติและแนวโน้มสุขภาพพระภิกษุสงฆ์ย้อนหลัง ปี 2567 - 2569</p>
+                </div>
+                
+                <div class="user-profile">
+                    <div class="user-avatar">รพ.</div>
+                    <div class="user-info">
+                        <span>รพ.สต.พลายชุมพล</span>
+                        <small>ผู้ดูแลระบบ (Admin)</small>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- 1. Dashboard Tab -->
+            <section class="content-panel active" id="panel-dashboard">
+                
+                <!-- Stat Summary Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i data-lucide="users"></i></div>
+                        <div class="stat-details">
+                            <h3>พระสงฆ์ทั้งหมดในวัด</h3>
+                            <div class="stat-number" id="stat-total-monks">16</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i data-lucide="award"></i></div>
+                        <div class="stat-details">
+                            <h3>พระคิลานุปัฏฐาก</h3>
+                            <div class="stat-number" id="stat-total-volunteers">2</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i data-lucide="activity"></i></div>
+                        <div class="stat-details">
+                            <h3>กลุ่มเสี่ยงโรคอ้วน</h3>
+                            <div class="stat-number" id="stat-total-obese">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i data-lucide="alert-triangle"></i></div>
+                        <div class="stat-details">
+                            <h3>กลุ่มความดัน/น้ำตาลสูง</h3>
+                            <div class="stat-number" id="stat-total-alerts">0</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Analytics Chart and Community Context -->
+                <div class="analytics-grid">
+                    
+                    <!-- Chart Section -->
+                    <div class="analytics-card">
+                        <div class="card-header">
+                            <h3 id="chart-title"><i data-lucide="trending-up"></i> แนวโน้มภาวะสุขภาพพระสงฆ์ ปี 2567-2569</h3>
+                            <select id="chart-selector" onchange="updateDashboardCharts()">
+                                <option value="bmi">ดัชนีมวลกาย (BMI)</option>
+                                <option value="bp">ระดับความดันโลหิต (BP)</option>
+                                <option value="sugar">ระดับน้ำตาลในเลือด (Sugar)</option>
+                            </select>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="dashboardTrendChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Community Context -->
+                    <div class="analytics-card">
+                        <div class="card-header">
+                            <h3><i data-lucide="globe"></i> ข้อมูลเปรียบเทียบตำบลพลายชุมพล</h3>
+                        </div>
+                        <div class="community-stats" id="community-stats-container">
+                            <!-- Populated dynamically by JS -->
+                        </div>
+                    </div>
+                    
+                </div>
+                
+            </section>
+            
+            <!-- 2. Registry Tab -->
+            <section class="content-panel" id="panel-registry">
+                
+                <!-- Registry Search & Filters -->
+                <div class="registry-controls">
+                    <div class="search-input-wrapper">
+                        <i data-lucide="search"></i>
+                        <input type="text" id="search-monk" placeholder="ค้นหาชื่อ, ฉายา, หรือโรคประจำตัว..." oninput="filterMonksTable()">
+                    </div>
+                    
+                    <div class="select-wrapper">
+                        <select id="filter-obesity" onchange="filterMonksTable()">
+                            <option value="">-- ระดับโรคอ้วนทั้งหมด --</option>
+                            <option value="ปกติ">น้ำหนักปกติ / สุขภาพดี</option>
+                            <option value="ท้วม">น้ำหนักมากกว่าเกณฑ์</option>
+                            <option value="อ้วน">โรคอ้วน (ทุกระดับ)</option>
+                            <option value="อ้วน1">โรคอ้วน ระดับ 1</option>
+                            <option value="อ้วน2">โรคอ้วน ระดับ 2</option>
+                            <option value="อ้วน3">โรคอ้วน ระดับ 3</option>
+                        </select>
+                    </div>
+                    
+                    <div class="select-wrapper">
+                        <select id="filter-disease" onchange="filterMonksTable()">
+                            <option value="">-- โรคประจำตัวทั้งหมด --</option>
+                            <option value="ไม่มี">ไม่มีโรคประจำตัว</option>
+                            <option value="ไขมันในเลือดสูง">ไขมันในเลือดสูง</option>
+                            <option value="ความดันโลหิตสูง">ความดันโลหิตสูง</option>
+                            <option value="เบาหวาน">เบาหวาน</option>
+                            <option value="อ้วน">โรคอ้วน</option>
+                        </select>
+                    </div>
+                    
+                    <button class="export-btn" onclick="exportDatabaseJSON()">
+                        <i data-lucide="download"></i>
+                        <span>ส่งออกข้อมูลฐานข้อมูล (JSON)</span>
+                    </button>
+                </div>
+                
+                <!-- Registry Table -->
+                <div class="table-wrapper">
+                    <table class="registry-table" id="monks-registry-table">
+                        <thead>
+                            <tr>
+                                <th>ลำดับ</th>
+                                <th>ชื่อ-ฉายา (ชื่อเดิม)</th>
+                                <th>อายุ (ปี)</th>
+                                <th>โรคประจำตัว</th>
+                                <th>ดัชนีมวลกาย (BMI) 2569</th>
+                                <th>แปลผล BMI</th>
+                                <th>ความดันโลหิต 2569</th>
+                                <th>น้ำตาลในเลือด 2569</th>
+                                <th>เอกสารอ้างอิง</th>
+                            </tr>
+                        </thead>
+                        <tbody id="monks-table-body">
+                            <!-- Populated dynamically by JS -->
+                        </tbody>
+                    </table>
+                </div>
+                
+            </section>
+            
+            <!-- 3. Add/Edit Monk Tab -->
+            <section class="content-panel" id="panel-add-monk">
+                
+                <div class="form-container">
+                    <form id="monk-registration-form" onsubmit="handleFormSubmit(event)">
+                        <input type="hidden" id="form-monk-id" value="">
+                        
+                        <div class="form-grid">
+                            <!-- Basic Info -->
+                            <div class="form-group">
+                                <label for="form-dharma-name">ชื่อ-ฉายา (เช่น วิเชียร ชินวํโส) *</label>
+                                <input type="text" id="form-dharma-name" required placeholder="เช่น พระภาวนาวชิราจารย์ วิ.">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="form-lay-name">ชื่อจริง-นามสกุลจริง (เช่น วิเชียร อาจจำนงค์) *</label>
+                                <input type="text" id="form-lay-name" required placeholder="เช่น วิเชียร อาจจำนงค์">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="form-folder-name">ชื่อโฟลเดอร์เก็บเอกสาร (หากมีในเครื่อง)</label>
+                                <select id="form-folder-name">
+                                    <option value="">-- ไม่มีโฟลเดอร์ --</option>
+                                    <option value="1 พระภาวนาวชิราจารย์ วิ. (วิเชียร อาจจำนงค์)">1 พระภาวนาวชิราจารย์ วิ. (วิเชียร อาจจำนงค์)</option>
+                                    <option value="2 พระปลัดสุนันท์ สุมงฺคโล (วิลามาศ)">2 พระปลัดสุนันท์ สุมงฺคโล (วิลามาศ)</option>
+                                    <option value="3 พระเนรัญชรา ธีรปญฺโญ (คุณาพัทธ์)">3 พระเนรัญชรา ธีรปญฺโญ (คุณาพัทธ์)</option>
+                                    <option value="4 พระเมคิน วิริยารมฺโภ (สุ่มรอด)">4 พระเมคิน วิริยารมฺโภ (สุ่มรอด)</option>
+                                    <option value="5 พระสุธิเดช กิตฺติปาโล (ผลประดับวงศ์)">5 พระสุธิเดช กิตฺติปาโล (ผลประดับวงศ์)</option>
+                                    <option value="6 พระน้อย วชิรญาโณ (เพ็งพันธ์)">6 พระน้อย วชิรญาโณ (เพ็งพันธ์)</option>
+                                    <option value="7 พระสมบัติ สนฺตมโน (ธรรมขันธ์)">7 พระสมบัติ สนฺตมโน (ธรรมขันธ์)</option>
+                                    <option value="8 พระประเสริฐ ปญฺญาวโร (เผือกทอง)">8 พระประเสริฐ ปญฺญาวโร (เผือกทอง)</option>
+                                    <option value="9 พระปรัตถกร ฐานวโร (รติเสกสกุล)">9 พระปรัตถกร ฐานวโร (รติเสกสกุล)</option>
+                                    <option value="10 พระสุชาติ สุชาโต (ชุ่มกลัด)">10 พระสุชาติ สุชาโต (ชุ่มกลัด)</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="form-is-volunteer">บทบาทในวัด</label>
+                                <select id="form-is-volunteer">
+                                    <option value="false">พระภิกษุสงฆ์ทั่วไป</option>
+                                    <option value="true">พระคิลานุปัฏฐาก (พระอาสาสมัครสาธารณสุข - อสว.)</option>
+                                </select>
+                            </div>
+                            
+                            <!-- Health Data per Year -->
+                            <div class="form-group-full">
+                                <h4 style="margin: 10px 0; border-bottom: 1px solid var(--border); padding-bottom: 5px; color: var(--primary);">บันทึกข้อมูลผลตรวจสุขภาพ ปีล่าสุด (2569)</h4>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="form-health-age">อายุ ณ ปีตรวจ (ปี)</label>
+                                <input type="number" id="form-health-age" placeholder="เช่น 45">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="form-health-disease">โรคประจำตัว (หากมีหลายโรคให้คั่นด้วยเครื่องหมาย / )</label>
+                                <input type="text" id="form-health-disease" placeholder="เช่น เบาหวาน/ความดันโลหิตสูง หรือ ไม่มี">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="form-health-weight">น้ำหนักตัว (กิโลกรัม)</label>
+                                <input type="number" step="0.1" id="form-health-weight" placeholder="เช่น 65.5">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="form-health-height">ส่วนสูง (เซนติเมตร)</label>
+                                <input type="number" step="0.1" id="form-health-height" placeholder="เช่น 168">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="form-health-bp">ระดับความดันโลหิต (มิลลิเมตรปรอท ตัวบน/ตัวล่าง)</label>
+                                <input type="text" id="form-health-bp" placeholder="เช่น 120/80">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="form-health-sugar">ระดับน้ำตาลในเลือด (mg/dl)</label>
+                                <input type="number" id="form-health-sugar" placeholder="เช่น 95">
+                            </div>
+                            
+                            <!-- Reference Documents Editor -->
+                            <div class="form-group-full" style="margin-top: 20px;">
+                                <h4 style="margin: 10px 0; border-bottom: 1px solid var(--border); padding-bottom: 5px; color: var(--primary);">
+                                    <i data-lucide="file-image" style="vertical-align: middle; margin-right: 5px;"></i> แฟ้มภาพเอกสารสแกนอ้างอิง
+                                </h4>
+                                
+                                <!-- List of current documents -->
+                                <div id="form-docs-list-container" style="background-color: var(--bg-app); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 15px; margin-bottom: 15px; min-height: 50px;">
+                                    <div id="form-docs-list" style="display: flex; flex-direction: column; gap: 8px;">
+                                        <!-- Populated dynamically by JS -->
+                                    </div>
+                                </div>
+                                
+                                <!-- Add new document sub-form -->
+                                <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; background-color: rgba(212, 175, 55, 0.05); padding: 15px; border-radius: var(--radius-sm); border: 1px dashed var(--accent);">
+                                    <div style="flex: 2; min-width: 200px; display: flex; flex-direction: column; gap: 6px;">
+                                        <label style="font-size: 12px; font-weight:600; color:var(--text-primary);">เลือกไฟล์รูปภาพเอกสารสแกนอ้างอิง (.jpg, .png) *</label>
+                                        <input type="file" id="form-new-doc-file" accept="image/*" style="width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background-color: var(--surface);">
+                                    </div>
+                                    <div style="flex: 1; min-width: 150px; display: flex; flex-direction: column; gap: 6px;">
+                                        <label style="font-size: 12px; font-weight:600; color:var(--text-primary);">ประเภทเอกสาร</label>
+                                        <select id="form-new-doc-type" style="width: 100%;">
+                                            <option value="registration">ทะเบียนประวัติ</option>
+                                            <option value="insurance">สิทธิ์รักษา/ประกัน</option>
+                                            <option value="living_will">สมุดเบาใจ (Living Will)</option>
+                                            <option value="volunteer_certificate">ใบประกาศ อสว.</option>
+                                            <option value="other">เอกสารอื่นๆ</option>
+                                        </select>
+                                    </div>
+                                    <button type="button" id="form-upload-doc-btn" class="export-btn" onclick="uploadFormImageReference()" style="height: 45px; width: auto; margin: 0; padding: 0 20px; background-color: var(--primary-light);">
+                                        <i data-lucide="upload"></i> อัปโหลดเอกสาร
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-actions" style="display: flex; gap: 12px; justify-content: flex-end; width: 100%;">
+                            <button type="button" class="btn-secondary" onclick="resetForm()">ยกเลิก / ล้างฟอร์ม</button>
+                            <button type="button" id="form-delete-monk-btn" onclick="confirmDeleteMonk()" style="display: none; background-color: var(--danger); color: white; border: none; border-radius: var(--radius-sm); font-weight: 600; cursor: pointer; align-items: center; justify-content: center; gap: 8px; transition: var(--transition); padding: 12px 24px; font-family: inherit; font-size: 14px;">
+                                <i data-lucide="trash-2" style="width: 16px; height: 16px;"></i> ลบข้อมูลพระสงฆ์
+                            </button>
+                            <button type="submit" class="export-btn">
+                                <i data-lucide="save"></i>
+                                <span>บันทึกข้อมูลพระสงฆ์</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+            </section>
+            
+            <!-- 4. Health Guide Tab -->
+            <section class="content-panel" id="panel-health-guide">
+                
+                <div class="guide-grid">
+                    
+                    <div class="guide-card">
+                        <div class="guide-header">
+                            <h4>การฉันภัตตาหารเพื่อสุขภาพ</h4>
+                            <i data-lucide="apple"></i>
+                        </div>
+                        <div class="guide-body">
+                            <ul>
+                                <li><i class="lucide-chevron-right"></i> <span>หลีกเลี่ยงแกงกะทิที่มีไขมันสูงและอาหารรสจัด (เค็มจัด หวานจัด มันจัด)</span></li>
+                                <li><i class="lucide-chevron-right"></i> <span>เน้นการฉันเมนูต้ม นึ่ง แกงจืด แกงส้ม หรือน้ำพริกผักต้ม</span></li>
+                                <li><i class="lucide-chevron-right"></i> <span>ระวังน้ำปานะที่มีส่วนผสมของน้ำตาลปริมาณมากเกินไป เช่น น้ำอัดลม ชาเขียวสำเร็จรูป</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="guide-card">
+                        <div class="guide-header guide-header-yellow">
+                            <h4>คำแนะนำสำหรับญาติโยมถวายจังหัน</h4>
+                            <i data-lucide="heart"></i>
+                        </div>
+                        <div class="guide-body">
+                            <ul>
+                                <li><i class="lucide-chevron-right"></i> <span>ลดอาหารหวาน มัน เค็ม ในสำรับตักบาตร</span></li>
+                                <li><i class="lucide-chevron-right"></i> <span>เปลี่ยนจากนมหวาน น้ำอัดลม เป็นนมจืดไขมันต่ำ หรือน้ำสมุนไพรสูตรหวานน้อย</span></li>
+                                <li><i class="lucide-chevron-right"></i> <span>ถวายผลไม้สดน้ำตาลต่ำ เช่น ฝรั่ง แอปเปิ้ล มะละกอ แทนขนมหวานกะทิ</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="guide-card">
+                        <div class="guide-header">
+                            <h4>การเคลื่อนไหวทางกายสำหรับพระสงฆ์</h4>
+                            <i data-lucide="person-standing"></i>
+                        </div>
+                        <div class="guide-body">
+                            <ul>
+                                <li><i class="lucide-chevron-right"></i> <span>การเดินจงกรมอย่างมีสติและการกวาดลานวัด ถือเป็นการออกกำลังกายที่ดีมากสำหรับพระสงฆ์</span></li>
+                                <li><i class="lucide-chevron-right"></i> <span>การยืดเหยียดร่างกายเบาๆ ในกุฏิเพื่อป้องกันข้อติดและกล้ามเนื้อล้า</span></li>
+                                <li><i class="lucide-chevron-right"></i> <span>เดินบิณฑบาตอย่างน้อยวันละ 30-40 นาทีเพื่อรักษาระบบหัวใจและปอด</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                </div>
+                
+            </section>
+
+            <!-- 5. Settings Tab -->
+            <section class="content-panel" id="panel-settings">
+                <div class="form-container">
+                    <div style="margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 15px;">
+                        <h3 style="color: var(--primary); font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 10px;">
+                            <i data-lucide="cloud"></i> ตั้งค่าการเชื่อมต่อ Google Drive (Cloud Database)
+                        </h3>
+                        <p style="color: var(--text-secondary); font-size: 13px; margin-top: 4px;">
+                            บันทึกข้อมูลและอัปโหลดไฟล์ตรงเข้าสู่ Google Drive ของบัญชี <strong>cheewabhibaln.wanghin@gmail.com</strong> โดยไม่ต้องเก็บข้อมูลไว้ในคอมพิวเตอร์เครื่องนี้
+                        </p>
+                    </div>
+
+                    <div style="background-color: var(--bg-app); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 20px; margin-bottom: 25px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
+                            <span style="font-weight: 600; font-size: 15px;">สถานะการเชื่อมต่อปัจจุบัน:</span>
+                            <span id="cloud-status-badge" class="badge badge-danger" style="font-size: 13px; padding: 6px 12px;">
+                                <i data-lucide="cloud-off" style="width: 14px; height: 14px; margin-right: 5px; vertical-align: middle;"></i> โหมดเครื่องคอมพิวเตอร์ (Local Offline)
+                            </span>
+                        </div>
+                        
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="settings-script-url" style="font-weight: 600; font-size: 14px;">Google Apps Script Web App URL *</label>
+                            <div style="display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap;">
+                                <input type="url" id="settings-script-url" placeholder="https://script.google.com/macros/s/.../exec" style="flex: 1; min-width: 250px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background-color: var(--surface); color: var(--text-primary); font-size: 14px; outline: none;">
+                                <button type="button" class="export-btn" onclick="saveCloudSettings()" style="margin: 0; padding: 0 24px;">
+                                    <i data-lucide="link"></i> เชื่อมต่อระบบ
+                                </button>
+                                <button type="button" class="btn-secondary" onclick="disconnectCloud()" style="margin: 0; padding: 0 16px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 500; height: 45px; border-radius: var(--radius-sm); cursor: pointer;">
+                                    <i data-lucide="power"></i> ยกเลิกเชื่อมต่อ
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background-color: rgba(212, 175, 55, 0.05); border: 1px dashed var(--accent); border-radius: var(--radius-sm); padding: 25px;">
+                        <h4 style="color: var(--primary-dark); font-weight: 700; margin-bottom: 15px; display: flex; align-items: center; gap: 8px;">
+                            <i data-lucide="help-circle"></i> ขั้นตอนการติดตั้งใช้งานสำหรับ cheewabhibaln.wanghin@gmail.com
+                        </h4>
+                        <ol style="margin-left: 20px; color: var(--text-primary); font-size: 14px; display: flex; flex-direction: column; gap: 10px;">
+                            <li>ล็อกอินเข้าบัญชี Gmail: <strong>cheewabhibaln.wanghin@gmail.com</strong> บนเว็บเบราว์เซอร์</li>
+                            <li>เปิดไปที่หน้าเว็บ <a href="https://script.google.com" target="_blank" style="color: var(--primary-light); font-weight: 600; text-decoration: underline;">script.google.com (Google Apps Script)</a></li>
+                            <li>คลิกปุ่ม <strong>"โครงการใหม่" (New Project)</strong> หรือเปิดโครงการเดิมที่มีอยู่</li>
+                            <li>คัดลอกโค้ดสคริปต์ด้านล่างนี้ไปวางทับในส่วนแก้ไขรหัส (ลบของเก่าออกทั้งหมด)</li>
+                            <li>คลิกรูปแผ่นดิสก์เพื่อ <strong>"บันทึกโครงการ" (Save project)</strong></li>
+                            <li>คลิกปุ่ม <strong>"การทำให้ใช้งานได้" (Deploy)</strong> &gt; เลือก <strong>"การทำให้ใช้งานได้ใหม่" (New deployment)</strong></li>
+                            <li>คลิกรูปฟันเฟืองด้านซ้ายของคำว่า "เลือกประเภท" เลือกเป็น <strong>"เว็บแอป" (Web app)</strong></li>
+                            <li>ตั้งค่าดังนี้:
+                                <ul style="margin-left: 20px; margin-top: 5px; list-style-type: circle; display: flex; flex-direction: column; gap: 4px;">
+                                    <li>คำอธิบาย (Description): <strong>ระบบฐานข้อมูลพระสงฆ์</strong></li>
+                                    <li>เรียกใช้ในฐานะ (Execute as): <strong>"ฉัน" (Me - cheewabhibaln.wanghin@gmail.com)</strong></li>
+                                    <li>ผู้ที่มีสิทธิ์เข้าถึง (Who has access): <strong>"ทุกคน" (Anyone)</strong> *(เพื่อให้หน้าเว็บบนเบราว์เซอร์เรียกใช้สคริปต์นี้ได้)*</li>
+                                </ul>
+                            </li>
+                            <li>คลิกปุ่ม <strong>"ทำให้ใช้งานได้" (Deploy)</strong> จากนั้นระบบจะให้กด <strong>"ให้สิทธิ์เข้าถึง" (Authorize Access)</strong> ให้คลิกผ่านหน้าต่างเตือนภัยเพื่ออนุญาตจนเสร็จสิ้น</li>
+                            <li>คัดลอก <strong>"URL ของเว็บแอป" (Web App URL)</strong> ที่ขึ้นต้นด้วย <code>https://script.google.com/macros/s/.../exec</code></li>
+                            <li>นำ URL นั้นมาวางในช่อง <strong>"Google Apps Script Web App URL"</strong> ด้านบนแล้วกดปุ่ม <strong>"เชื่อมต่อระบบ"</strong></li>
+                        </ol>
+
+                        <div style="margin-top: 25px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                                <span style="font-weight: 600; font-size: 14px; color: var(--primary);">โค้ด Google Apps Script (คลิกปุ่มขวาเพื่อคัดลอก):</span>
+                                <button type="button" class="export-btn" onclick="copyScriptCode()" style="padding: 6px 12px; font-size: 12px; height: auto; background-color: var(--accent); color: var(--primary-dark);">
+                                    <i data-lucide="copy" style="width: 14px; height: 14px;"></i> คัดลอกโค้ดสคริปต์
+                                </button>
+                            </div>
+                            <textarea id="apps-script-code-textarea" readonly style="width: 100%; height: 220px; font-family: monospace; font-size: 12px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background-color: var(--surface); color: var(--text-primary); resize: none;"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+        </main>
+        
+    </div>
+
+    <!-- 5. Profile Detail Modal Overlay -->
+    <div class="modal-overlay" id="profile-modal-overlay">
+        <div class="modal-container">
+            <header class="modal-header">
+                <div>
+                    <h3 id="modal-title-dharma">พระภาวนาวชิราจารย์ วิ.</h3>
+                    <p id="modal-title-lay">ชื่อเดิม: วิเชียร อาจจำนงค์</p>
+                </div>
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <button class="export-btn" id="modal-edit-btn" onclick="editMonkFromModal()" style="background-color:var(--accent); color:var(--primary-dark); padding: 8px 16px; margin: 0; font-size: 13px; height: 36px;">
+                        <i data-lucide="edit-3"></i>
+                        <span>แก้ไขข้อมูล</span>
+                    </button>
+                    <button class="close-modal-btn" onclick="closeProfileModal()">&times;</button>
+                </div>
+            </header>
+            
+            <div class="modal-body">
+                <!-- Summary Card & Details Grid -->
+                <div class="profile-grid-summary">
+                    <div class="profile-avatar-card">
+                        <div class="profile-avatar-icon">
+                            <i data-lucide="user"></i>
+                        </div>
+                        <h4 id="modal-card-name">พระภิกษุสงฆ์</h4>
+                        <p id="modal-card-status">วัดวังหิน พิษณุโลก</p>
+                        <div id="modal-volunteer-badge" class="volunteer-tag" style="display: none;">พระคิลานุปัฏฐาก</div>
+                    </div>
+                    
+                    <div class="profile-details-info">
+                        <div class="info-item">
+                            <span>ชื่อ-ฉายา</span>
+                            <p id="modal-info-dharma">-</p>
+                        </div>
+                        <div class="info-item">
+                            <span>ชื่อเดิม-นามสกุล</span>
+                            <p id="modal-info-lay">-</p>
+                        </div>
+                        <div class="info-item">
+                            <span>เลขบัตรประชาชน (กรณีระบุ)</span>
+                            <p id="modal-info-idcard">-</p>
+                        </div>
+                        <div class="info-item">
+                            <span>โรคประจำตัวล่าสุด</span>
+                            <p id="modal-info-disease">-</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Historical Timeline -->
+                <div class="profile-history-section">
+                    <h4 class="section-title"><i data-lucide="clock"></i> ประวัติผลตรวจสุขภาพย้อนหลัง</h4>
+                    <div class="history-timeline">
+                        <table class="history-table">
+                            <thead>
+                                <tr>
+                                    <th>ปี พ.ศ.</th>
+                                    <th>อายุ (ปี)</th>
+                                    <th>น้ำหนัก (ก.ก.)</th>
+                                    <th>ส่วนสูง (ซ.ม.)</th>
+                                    <th>รอบเอว (ซ.ม.)</th>
+                                    <th>ดัชนีมวลกาย (BMI)</th>
+                                    <th>แปลผล BMI</th>
+                                    <th>ความดันโลหิต (mmHg)</th>
+                                    <th>แปลผลความดัน</th>
+                                    <th>น้ำตาลในเลือด (mg/dl)</th>
+                                    <th>แปลผลน้ำตาล</th>
+                                    <th>โรคประจำตัว</th>
+                                </tr>
+                            </thead>
+                            <tbody id="modal-history-tbody">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Documents Scanned Section -->
+                <div class="profile-docs-section">
+                    <h4 class="section-title"><i data-lucide="file-text"></i> แฟ้มภาพเอกสารสแกนอ้างอิง</h4>
+                    <div class="docs-grid" id="modal-docs-grid">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. Lightbox Overlay for Image Scans -->
+    <div class="lightbox-overlay" id="lightbox-overlay">
+        <header class="lightbox-header">
+            <h4 id="lightbox-title">ทะเบียนประวัติ</h4>
+            <div class="lightbox-controls">
+                <button class="lightbox-btn" onclick="zoomImage(-0.1)"><i data-lucide="zoom-out"></i></button>
+                <button class="lightbox-btn" onclick="zoomImage(0.1)"><i data-lucide="zoom-in"></i></button>
+                <button class="lightbox-btn" onclick="resetZoomImage()"><i data-lucide="maximize"></i></button>
+                <button class="lightbox-btn" id="lightbox-download-link"><i data-lucide="download"></i></button>
+                <button class="lightbox-btn" onclick="closeLightbox()">&times;</button>
+            </div>
+        </header>
+        <div class="lightbox-body">
+            <div class="lightbox-img-wrapper" id="lightbox-img-wrapper">
+                <img src="" alt="ภาพเอกสารอ้างอิง" class="lightbox-img" id="lightbox-img" onmousedown="startDrag(event)">
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- 8. Delete Confirmation Modal (Password verification) -->
+    <div class="modal-overlay" id="delete-confirm-overlay">
+        <div class="modal-container" style="max-width: 450px; border-radius: var(--radius-md); overflow: hidden;">
+            <header class="modal-header" style="background-color: var(--danger); padding: 20px 30px;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <i data-lucide="trash-2" style="width: 22px; height: 22px; color: white;"></i>
+                    <h3 style="margin: 0; font-size: 18px; color: white;">ยืนยันการลบข้อมูล</h3>
+                </div>
+                <button class="close-modal-btn" onclick="closeDeleteConfirmModal()" style="color: white; font-size: 24px; background: none; border: none; cursor: pointer; padding: 0;">&times;</button>
+            </header>
+            <div class="modal-body" style="padding: 30px;">
+                <p id="delete-confirm-message" style="margin-top: 0; margin-bottom: 20px; font-size: 14px; color: var(--text-primary); line-height: 1.5;"></p>
+                
+                <div style="margin-bottom: 20px; background-color: rgba(239, 68, 68, 0.1); border-left: 4px solid var(--danger); padding: 12px 16px; border-radius: 4px; display: flex; gap: 10px; align-items: flex-start;">
+                    <i data-lucide="shield-alert" style="width: 18px; height: 18px; color: var(--danger); flex-shrink: 0; margin-top: 2px;"></i>
+                    <span style="font-size: 12px; color: var(--danger); font-weight: 500;">คำเตือน: การลบข้อมูลสำคัญนี้ไม่สามารถย้อนกลับได้ กรุณากรอกรหัสผ่านเพื่ออนุมัติการลบ</span>
+                </div>
+
+                <form id="delete-confirm-form" onsubmit="handleDeleteConfirmSubmit(event)">
+                    <div class="form-group" style="text-align: left; display: flex; flex-direction: column; gap: 6px; margin-bottom: 24px;">
+                        <label for="delete-password" style="font-weight: 600; font-size: 13px; color: var(--text-primary);">รหัสผ่านความปลอดภัย *</label>
+                        <div style="position: relative;">
+                            <input type="password" id="delete-password" required placeholder="กรอกรหัสผ่านเพื่ออนุมัติ..." style="width: 100%; padding: 12px 40px 12px 16px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 14px; outline: none; background-color: var(--bg-app); color: var(--text-primary); transition: var(--transition);">
+                            <i data-lucide="lock" style="position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--text-light); width: 18px; height: 18px;"></i>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                        <button type="button" class="btn-secondary" onclick="closeDeleteConfirmModal()" style="padding: 10px 20px; font-size: 13px; font-family: inherit;">ยกเลิก</button>
+                        <button type="submit" class="export-btn" style="background-color: var(--danger); color: white; padding: 10px 20px; font-size: 13px; margin: 0; height: auto;">
+                            <i data-lucide="check" style="width: 16px; height: 16px;"></i> ยืนยันลบข้อมูล
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7. Login Overlay Screen -->
+    <div id="login-overlay" class="login-overlay active">
+        <div class="login-card">
+            <div class="login-logo">
+                <i data-lucide="heart-pulse"></i>
+            </div>
+            <h2>ระบบทะเบียนประวัติสุขภาพพระภิกษุสงฆ์</h2>
+            <p>วัดวังหิน ต.พลายชุมพล อ.เมือง จ.พิษณุโลก</p>
+            <div class="login-warning">
+                <i data-lucide="shield-alert" style="width: 16px; height: 16px; vertical-align: middle; margin-right: 5px;"></i>
+                ข้อมูลระบบนี้เป็นความลับทางการแพทย์และข้อมูลส่วนบุคคลเฉพาะผู้เกี่ยวข้อง
+            </div>
+            
+            <form id="login-form" onsubmit="handleLoginSubmit(event)">
+                <div class="form-group" style="text-align: left; display: flex; flex-direction: column; gap: 6px; margin-bottom: 20px;">
+                    <label for="login-password" style="font-weight: 600; font-size: 13px; color: var(--text-primary);">กรุณากรอกรหัสผ่านเพื่อเข้าใช้งานระบบ *</label>
+                    <div style="position: relative;">
+                        <input type="password" id="login-password" required placeholder="กรอกรหัสผ่านเข้าใช้ระบบ..." style="width: 100%; padding: 12px 40px 12px 16px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 14px; outline: none; background-color: var(--bg-app); color: var(--text-primary); transition: var(--transition);">
+                        <i data-lucide="lock" style="position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--text-light); width: 18px; height: 18px;"></i>
+                    </div>
+                </div>
+                
+                <button type="submit" class="export-btn" style="width: 100%; height: 45px;">
+                    <i data-lucide="key-round"></i> เข้าใช้งานระบบ
+                </button>
+            </form>
+            
+            <div style="margin-top: 25px; font-size: 11px; color: var(--text-light);">
+                สนับสนุนการดูแลสุขภาพพระสงฆ์โดย รพ.สต.พลายชุมพล
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Javascript Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
