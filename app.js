@@ -54,6 +54,17 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
+
+    // Close sidebar when clicking outside on mobile
+    document.addEventListener('click', (e) => {
+        const sidebar = document.querySelector('.sidebar');
+        const toggleBtn = document.querySelector('.menu-toggle-btn');
+        if (sidebar && sidebar.classList.contains('active')) {
+            if (!sidebar.contains(e.target) && (!toggleBtn || !toggleBtn.contains(e.target))) {
+                sidebar.classList.remove('active');
+            }
+        }
+    });
 });
 
 // Load Database from Google Drive (Cloud) or local data.json
@@ -156,6 +167,12 @@ function switchTab(tabId) {
         pageSubtitle.innerText = 'เชื่อมต่อฐานข้อมูลโดยตรงกับบัญชี cheewabhibaln.wanghin@gmail.com';
         populateAppsScriptCode();
         updateSettingsUI();
+    }
+    
+    // Close sidebar on mobile after switching tabs
+    const sidebar = document.querySelector('.sidebar');
+    if (sidebar && sidebar.classList.contains('active')) {
+        sidebar.classList.remove('active');
     }
     
     lucide.createIcons();
@@ -1510,5 +1527,13 @@ async function confirmDeleteMonk() {
         switchTab('registry');
         resetForm(false);
         showToast(`ลบข้อมูลประวัติของ ${displayName} เรียบร้อยแล้ว`, 'success');
+    }
+}
+
+// Toggle sidebar open/close on mobile
+function toggleSidebar() {
+    const sidebar = document.querySelector('.sidebar');
+    if (sidebar) {
+        sidebar.classList.toggle('active');
     }
 }

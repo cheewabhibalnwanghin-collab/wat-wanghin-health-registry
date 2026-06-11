@@ -1215,6 +1215,33 @@ input:checked + .slider:before {
     to { opacity: 0; }
 }
 
+/* Hamburger Menu Button */
+.menu-toggle-btn {
+    display: none;
+    background: none;
+    border: none;
+    color: var(--primary-dark);
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    border-radius: var(--radius-sm);
+    transition: var(--transition);
+}
+
+.menu-toggle-btn:hover {
+    background-color: var(--border);
+}
+
+.menu-toggle-btn i {
+    width: 24px;
+    height: 24px;
+}
+
+[data-theme="dark"] .menu-toggle-btn {
+    color: var(--text-primary);
+}
+
 /* Responsive Styling */
 @media (max-width: 1200px) {
     .stats-grid {
@@ -1235,12 +1262,37 @@ input:checked + .slider:before {
         top: 0;
         bottom: 0;
         width: 280px;
+        z-index: 1000;
     }
     .sidebar.active {
         transform: translateX(280px);
     }
     .top-header {
-        padding: 20px;
+        padding: 16px 20px;
+        gap: 12px;
+    }
+    .menu-toggle-btn {
+        display: flex;
+    }
+    .user-info {
+        display: none; /* ซ่อนชื่อผู้ดูแลระบบภาษาไทยในมือถือเพื่อไม่ให้เบียดกับหัวข้อ */
+    }
+    .card-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+    .card-header select {
+        width: 100%;
+    }
+    .analytics-card {
+        padding: 16px;
+    }
+    .page-title h2 {
+        font-size: 18px;
+    }
+    .page-title p {
+        font-size: 11px;
     }
     .content-panel {
         padding: 20px;
